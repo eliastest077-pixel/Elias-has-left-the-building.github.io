@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0b0d10;
+  background-image:
+    radial-gradient(ellipse 44% 48% at 50% 42%, rgba(196, 88, 28, 0.56) 0%, rgba(92, 34, 14, 0.3) 48%, transparent 78%),
+    linear-gradient(135deg, #0b0d10 0%, #151214 50%, #090a0d 100%);
+  cursor: auto;
+}
+
+a,
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="range"],
+select,
+.cursor-pointer,
+[data-state="interactive"],
+label,
+summary,
+[tabindex]:not([tabindex="-1"]),
+.animated-top-dock__item,
+.atd-retro__item,
+.atd-modern__item,
+.atd-glass__item,
+.interactive-action,
+.preset-button {
+  cursor: pointer;
+}
+
+.shader-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}

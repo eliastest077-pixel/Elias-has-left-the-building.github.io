@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Spotlight Cursor — Modular Drop-In Stylesheet
+   Two-part cursor: sharp #F5EFE6 center dot + smooth lerped warm spotlight.
+   ========================================================================== */
+
+:root {
+  /* Colors */
+  --sc-dot-color: #F5EFE6;
+  --sc-ring-border: rgba(245, 239, 230, 0.78);
+  --sc-ring-bg: rgba(245, 239, 230, 0.06);
+  --sc-pill-bg: rgba(18, 15, 11, 0.88);
+  --sc-pill-border: rgba(245, 239, 230, 0.44);
+  --sc-pill-text: #F5EFE6;
+
+  /* Spotlight glow palette (warm burnt-amber matching background gradient) */
+  --sc-glow-inner: rgba(232, 126, 48, 0.34);
+  --sc-glow-mid: rgba(204, 92, 28, 0.22);
+  --sc-glow-outer: rgba(136, 52, 16, 0.09);
+
+  /* Sizes */
+  --sc-dot-size: 7px;
+  --sc-ring-size: 36px;
+  --sc-glow-size: 310px;
+  --sc-pill-height: 28px;
+
+  /* Glow strength & scale */
+  --sc-glow-opacity-idle: 0.95;
+  --sc-glow-opacity-hover: 1.0;
+  --sc-glow-scale-idle: 1;
+  --sc-glow-scale-hover: 1.15;
+
+  /* Typography (matches portfolio serif aesthetic) */
+  --sc-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep native cursor on touch/coarse devices and when reduced motion is preferred.
+   Only hide the native cursor once JS activates .has-spotlight-cursor on fine pointers. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-spotlight-cursor,
+  html.has-spotlight-cursor body,
+  html.has-spotlight-cursor a,
+  html.has-spotlight-cursor button,
+  html.has-spotlight-cursor [role="button"],
+  html.has-spotlight-cursor [data-cursor],
+  html.has-spotlight-cursor [data-cursor-shelf] {
+    cursor: none !important;
+  }
+}
+
+.sc-glow,
+.sc-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.24s ease;
+  display: none;
+}
+
+.sc-glow {
+  z-index: 95;
+  mix-blend-mode: screen;
+}
+
+.sc-pointer {
+  z-index: 100001;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sc-glow,
+  .sc-pointer {
+    display: block;
+  }
+
+  .sc-glow.is-visible {
+    opacity: var(--sc-glow-opacity-idle);
+  }
+
+  .sc-glow.is-visible.is-hover {
+    opacity: var(--sc-glow-opacity-hover);
+  }
+
+  .sc-pointer.is-visible {
+    opacity: 1;
+  }
+}
+
+/* Explicitly disable custom cursor on touch/coarse devices and reduced motion */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .sc-glow,
+  .sc-pointer {
+    display: none !important;
+  }
+}
+
+/* Part 1: Soft radial spotlight glow (lerped via requestAnimationFrame) */
+.sc-glow-core {
+  width: var(--sc-glow-size);
+  height: var(--sc-glow-size);
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0) scale(var(--sc-glow-scale-idle));
+  background: radial-gradient(
+    circle,
+    var(--sc-glow-inner) 0%,
+    var(--sc-glow-mid) 34%,
+    var(--sc-glow-outer) 62%,
+    transparent 74%
+  );
+  transition: transform 0.45s var(--sc-ease), opacity 0.35s ease;
+}
+
+.sc-glow.is-hover .sc-glow-core {
+  transform: translate3d(-50%, -50%, 0) scale(var(--sc-glow-scale-hover));
+}
+
+.sc-glow.is-pressed .sc-glow-core {
+  transform: translate3d(-50%, -50%, 0) scale(calc(var(--sc-glow-scale-hover) * 0.94));
+}
+
+/* Part 2: Sharp center dot -> thin ring / serif pill badge (direct pointer tracking) */
+.sc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sc-dot-size);
+  height: var(--sc-dot-size);
+  padding: 0;
+  border-radius: 9999px;
+  background: var(--sc-dot-color);
+  border: 1px solid transparent;
+  box-shadow: 0 0 10px rgba(245, 239, 230, 0.34);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition:
+    min-width 0.28s var(--sc-ease),
+    height 0.28s var(--sc-ease),
+    padding 0.28s var(--sc-ease),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s var(--sc-ease),
+    transform 0.2s var(--sc-ease);
+}
+
+.sc-label {
+  font-family: var(--sc-serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sc-pill-text);
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(0.5px);
+  transition:
+    max-width 0.28s var(--sc-ease),
+    opacity 0.18s ease;
+}
+
+/* Hovering a generic clickable element without custom label -> thin cream ring */
+.sc-pointer[data-mode="ring"] .sc-badge {
+  min-width: var(--sc-ring-size);
+  height: var(--sc-ring-size);
+  padding: 0;
+  background: var(--sc-ring-bg);
+  border-color: var(--sc-ring-border);
+  box-shadow:
+    0 0 0 1px rgba(12, 10, 8, 0.35),
+    0 0 16px rgba(245, 239, 230, 0.16);
+}
+
+/* Hovering a book, shelf, or element with data-cursor="READ" / "OPEN" / "DRAG" */
+.sc-pointer[data-mode="label"] .sc-badge {
+  min-width: 56px;
+  height: var(--sc-pill-height);
+  padding: 0 13px;
+  background: var(--sc-pill-bg);
+  border-color: var(--sc-pill-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.48),
+    0 0 18px rgba(214, 166, 104, 0.16);
+}
+
+.sc-pointer[data-mode="label"] .sc-label {
+  max-width: 140px;
+  opacity: 1;
+}
+
+/* Subtle tactile click compression */
+.sc-pointer.is-pressed .sc-badge {
+  transform: translate3d(-50%, -50%, 0) scale(0.88);
+}

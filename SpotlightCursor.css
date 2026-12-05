@@ -1,0 +1,159 @@
+/* ==========================================================================
+   SpotlightCursor (React Module Stylesheet)
+   Two-part cursor: sharp #F5EFE6 center dot + smooth lerped warm spotlight.
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-react-spotlight-cursor,
+  html.has-react-spotlight-cursor body,
+  html.has-react-spotlight-cursor a,
+  html.has-react-spotlight-cursor button,
+  html.has-react-spotlight-cursor [role="button"],
+  html.has-react-spotlight-cursor [data-cursor] {
+    cursor: none !important;
+  }
+}
+
+.rsc-glow,
+.rsc-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.22s ease;
+  display: none;
+}
+
+.rsc-glow {
+  z-index: 100000;
+  mix-blend-mode: screen;
+}
+
+.rsc-pointer {
+  z-index: 100002;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rsc-glow,
+  .rsc-pointer {
+    display: block;
+  }
+
+  .rsc-glow.is-visible {
+    opacity: var(--rsc-glow-opacity-idle, 0.95);
+  }
+
+  .rsc-glow.is-visible.is-hover {
+    opacity: var(--rsc-glow-opacity-hover, 1);
+  }
+
+  .rsc-pointer.is-visible {
+    opacity: 1;
+  }
+}
+
+/* Hide custom cursor on touch/coarse devices and when reduced motion is enabled */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .rsc-glow,
+  .rsc-pointer {
+    display: none !important;
+  }
+}
+
+.rsc-glow-core {
+  width: var(--rsc-glow-size, 310px);
+  height: var(--rsc-glow-size, 310px);
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0) scale(var(--rsc-glow-scale-idle, 1));
+  background: radial-gradient(
+    circle,
+    var(--rsc-glow-inner, rgba(232, 126, 48, 0.34)) 0%,
+    var(--rsc-glow-mid, rgba(204, 92, 28, 0.22)) 34%,
+    var(--rsc-glow-outer, rgba(136, 52, 16, 0.09)) 62%,
+    transparent 74%
+  );
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.rsc-glow.is-hover .rsc-glow-core {
+  transform: translate3d(-50%, -50%, 0) scale(var(--rsc-glow-scale-hover, 1.14));
+}
+
+.rsc-glow.is-pressed .rsc-glow-core {
+  transform: translate3d(-50%, -50%, 0) scale(calc(var(--rsc-glow-scale-hover, 1.14) * 0.94));
+}
+
+.rsc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--rsc-dot-size, 7px);
+  height: var(--rsc-dot-size, 7px);
+  padding: 0;
+  border-radius: 9999px;
+  background: var(--rsc-dot-color, #F5EFE6);
+  border: 1px solid transparent;
+  box-shadow: 0 0 10px rgba(245, 239, 230, 0.34);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition:
+    min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rsc-label {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--rsc-pill-text, #F5EFE6);
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(0.5px);
+  transition:
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+
+.rsc-pointer[data-mode="ring"] .rsc-badge {
+  min-width: var(--rsc-ring-size, 36px);
+  height: var(--rsc-ring-size, 36px);
+  padding: 0;
+  background: var(--rsc-ring-bg, rgba(245, 239, 230, 0.06));
+  border-color: var(--rsc-ring-border, rgba(245, 239, 230, 0.78));
+  box-shadow:
+    0 0 0 1px rgba(12, 10, 8, 0.35),
+    0 0 16px rgba(245, 239, 230, 0.16);
+}
+
+.rsc-pointer[data-mode="label"] .rsc-badge {
+  min-width: 56px;
+  height: var(--rsc-pill-height, 28px);
+  padding: 0 13px;
+  background: var(--rsc-pill-bg, rgba(18, 15, 11, 0.88));
+  border-color: var(--rsc-pill-border, rgba(245, 239, 230, 0.44));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.48),
+    0 0 18px rgba(214, 166, 104, 0.16);
+}
+
+.rsc-pointer[data-mode="label"] .rsc-label {
+  max-width: 140px;
+  opacity: 1;
+}
+
+.rsc-pointer.is-pressed .rsc-badge {
+  transform: translate3d(-50%, -50%, 0) scale(0.88);
+}

@@ -1,0 +1,19 @@
+/* Top-Right Music Control Corner Positioning */
+.music-player-corner {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  user-select: none;
+}
+
+/* On desktop where the 60px vertical strip is present, offset button to right: 78px so it never overlaps the strip */
+@media (min-width: 1101px) {
+  .music-player-corner {
+    right: 78px;
+    top: 20px;
+  }
+}

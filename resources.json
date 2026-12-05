@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "id": "host-1794683624351299190",
+      "type": "host",
+      "filePath": "/app/applet/dist",
+      "publicUrl": "https://rlydxx.eicp.io?verify_code=3227",
+      "resourceId": "1794683624351299190",
+      "fileName": "dist",
+      "status": "active",
+      "createdAt": "2026-11-14T19:13:55.299Z",
+      "lastCheckedAt": "2026-11-14T19:13:55.299Z",
+      "passwordEnabled": false
+    }
+  ]
+}
